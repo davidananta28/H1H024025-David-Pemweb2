@@ -1,10 +1,12 @@
 import axios from 'axios'
+import { backendAktif } from './konfigurasiBackend'
 
 const klien = axios.create({
-  baseURL: import.meta.env.VITE_API_LARAVEL,
+  baseURL: backendAktif.baseURL,
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',
+    
   },
   timeout: 10000,
 })
@@ -29,4 +31,3 @@ klien.interceptors.response.use(
 )
 
 export default klien
-

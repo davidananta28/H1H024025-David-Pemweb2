@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
-import { ambilDaftarMahasiswa } from '../api/layananMahasiswa'
+import { ambilDaftarMahasiswa, hapusMahasiswa } from '../api/layananMahasiswa'
 
 export default function DaftarMahasiswa() {
   const [daftar, setDaftar] = useState([])
   const [meta, setMeta] = useState(null)
   const [halaman, setHalaman] = useState(1)
   const [cari, setCari] = useState('')
+  const [muatUlang, setMuatUlang] = useState(0)
   const [sedangMemuat, setSedangMemuat] = useState(false)
   const [pesanGalat, setPesanGalat] = useState('')
+  const [pesanInfo, setPesanInfo] = useState('')
+  const [idDihapus, setIdDihapus] = useState(null)
 
   useEffect(() => {
     let dibatalkan = false
@@ -18,19 +21,18 @@ export default function DaftarMahasiswa() {
 
       try {
         const hasil = await ambilDaftarMahasiswa({
-          page: halaman,
+          halaman: halaman,
           cari: cari,
           per_halaman: 10,
         })
 
         if (dibatalkan === false) {
-          setDaftar(hasil.data)
-          setMeta(hasil.meta)
+          setDaftar(hasil.data || [])
+          setMeta(hasil.meta || null)
         }
-      // eslint-disable-next-line no-unused-vars
       } catch (galat) {
         if (dibatalkan === false) {
-          setPesanGalat('Gagal memuat data mahasiswa')
+          setPesanGalat(galat.response?.data?.pesan || 'Gagal memuat data mahasiswa')
         }
       } finally {
         if (dibatalkan === false) {
@@ -45,7 +47,38 @@ export default function DaftarMahasiswa() {
       dibatalkan = true
       clearTimeout(penunda)
     }
-  }, [halaman, cari])
+  }, [halaman, cari, muatUlang])
+
+  async function tanganiHapus(mahasiswa) {
+    const yakin = window.confirm(
+      `Hapus mahasiswa ${mahasiswa.nama} (${mahasiswa.nim})? Tindakan ini tidak dapat dibatalkan.`
+    )
+
+    if (yakin === false) {
+      return
+    }
+
+    setPesanInfo('')
+    setPesanGalat('')
+    setIdDihapus(mahasiswa.id)
+
+    try {
+      await hapusMahasiswa(mahasiswa.id)
+
+      setDaftar(daftar.filter((item) => item.id !== mahasiswa.id))
+      setPesanInfo(`Mahasiswa ${mahasiswa.nama} berhasil dihapus`)
+
+      if (daftar.length === 1 && halaman > 1) {
+        setHalaman(halaman - 1)
+      } else {
+        setMuatUlang(muatUlang + 1)
+      }
+    } catch (galat) {
+      setPesanGalat(galat.response?.data?.pesan || 'Gagal menghapus data mahasiswa')
+    } finally {
+      setIdDihapus(null)
+    }
+  }
 
   return (
     <div style={{ maxWidth: 900, margin: '40px auto' }}>
@@ -61,23 +94,19 @@ export default function DaftarMahasiswa() {
         }}
       />
 
-      {sedangMemuat && <p>Memuat data</p>}
+      {pesanInfo && <p style={{ color: 'green' }}>{pesanInfo}</p>}
+      {sedangMemuat && <p>Memuat data...</p>}
       {pesanGalat && <p style={{ color: 'crimson' }}>{pesanGalat}</p>}
-      {sedangMemuat === false && daftar.length === 0 && (
-        <p>Data tidak ditemukan</p>
-      )}
+      {sedangMemuat === false && daftar.length === 0 && <p>Data tidak ditemukan</p>}
 
-      <table
-        border="1"
-        cellPadding="8"
-        style={{ width: '100%', marginTop: 16 }}
-      >
+      <table border="1" cellPadding="8" style={{ width: '100%', marginTop: 16 }}>
         <thead>
           <tr>
             <th>NIM</th>
             <th>Nama</th>
             <th>Angkatan</th>
             <th>IPK</th>
+            <th>Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -87,6 +116,14 @@ export default function DaftarMahasiswa() {
               <td>{mahasiswa.nama}</td>
               <td>{mahasiswa.angkatan}</td>
               <td>{mahasiswa.ipk}</td>
+              <td>
+                <button
+                  onClick={() => tanganiHapus(mahasiswa)}
+                  disabled={idDihapus === mahasiswa.id}
+                >
+                  {idDihapus === mahasiswa.id ? 'Menghapus...' : 'Hapus'}
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -94,18 +131,15 @@ export default function DaftarMahasiswa() {
 
       {meta && (
         <div style={{ marginTop: 16 }}>
-          <button
-            onClick={() => setHalaman(halaman - 1)}
-            disabled={halaman <= 1}
-          >
+          <button onClick={() => setHalaman(halaman - 1)} disabled={halaman <= 1}>
             Sebelumnya
           </button>
           <span style={{ margin: '0 12px' }}>
-            Halaman {meta.current_page} dari {meta.last_page}
+            Halaman {meta.halaman} dari {meta.total_halaman}
           </span>
           <button
             onClick={() => setHalaman(halaman + 1)}
-            disabled={meta.current_page >= meta.last_page}
+            disabled={meta.halaman >= meta.total_halaman}
           >
             Berikutnya
           </button>
