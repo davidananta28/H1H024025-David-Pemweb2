@@ -1,0 +1,1609 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>api: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">latihan-fiber-api/cmd/api/main.go (0.0%)</option>
+				
+				<option value="file1">latihan-fiber-api/internal/auth/daftar_hitam.go (0.0%)</option>
+				
+				<option value="file2">latihan-fiber-api/internal/auth/token.go (0.0%)</option>
+				
+				<option value="file3">latihan-fiber-api/internal/config/config.go (0.0%)</option>
+				
+				<option value="file4">latihan-fiber-api/internal/config/database.go (0.0%)</option>
+				
+				<option value="file5">latihan-fiber-api/internal/config/migrasi.go (0.0%)</option>
+				
+				<option value="file6">latihan-fiber-api/internal/handler/auth_handler.go (0.0%)</option>
+				
+				<option value="file7">latihan-fiber-api/internal/handler/mahasiswa_handler.go (0.0%)</option>
+				
+				<option value="file8">latihan-fiber-api/internal/handler/matakuliah_handler.go (0.0%)</option>
+				
+				<option value="file9">latihan-fiber-api/internal/handler/program_studi_handler.go (0.0%)</option>
+				
+				<option value="file10">latihan-fiber-api/internal/handler/sesi_handler.go (0.0%)</option>
+				
+				<option value="file11">latihan-fiber-api/internal/middleware/autentikasi.go (0.0%)</option>
+				
+				<option value="file12">latihan-fiber-api/internal/middleware/kunci_api.go (0.0%)</option>
+				
+				<option value="file13">latihan-fiber-api/internal/middleware/waktu_proses.go (0.0%)</option>
+				
+				<option value="file14">latihan-fiber-api/internal/model/matakuliah.go (0.0%)</option>
+				
+				<option value="file15">latihan-fiber-api/internal/repository/mahasiswa_repository.go (0.0%)</option>
+				
+				<option value="file16">latihan-fiber-api/internal/repository/matakuliah_repository.go (0.0%)</option>
+				
+				<option value="file17">latihan-fiber-api/internal/repository/program_studi_repository.go (0.0%)</option>
+				
+				<option value="file18">latihan-fiber-api/internal/router/router.go (0.0%)</option>
+				
+				<option value="file19">latihan-fiber-api/internal/validasi/aturan_nim.go (0.0%)</option>
+				
+				<option value="file20">latihan-fiber-api/internal/validasi/validasi.go (0.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package main
+
+import (
+        "errors"
+        "log"
+
+        "github.com/gofiber/fiber/v3"
+        "github.com/gofiber/fiber/v3/middleware/cors"
+        "github.com/gofiber/fiber/v3/middleware/logger"
+        recoverer "github.com/gofiber/fiber/v3/middleware/recover"
+        "github.com/gofiber/fiber/v3/middleware/requestid"
+
+        "latihan-fiber-api/internal/config"
+        "latihan-fiber-api/internal/middleware"
+        "latihan-fiber-api/internal/router"
+)
+
+func main() {
+        <span class="cov0" title="0">konf := config.Muat()
+        config.HubungkanBasisData(konf)
+        config.Migrasi()
+        config.DataAwal()
+</span>
+        <span class="cov0" title="0">app := fiber.New(fiber.Config{
+                AppName:      konf.NamaAplikasi,
+                ErrorHandler: penanganGalat,
+        })
+</span>
+        <span class="cov0" title="0">app.Use(requestid.New())
+        app.Use(logger.New())
+        app.Use(recoverer.New())
+        app.Use(middleware.WaktuProses())
+</span>
+        <span class="cov0" title="0">app.Use(cors.New(cors.Config{
+                AllowOrigins: []string{"http://localhost:5173"},
+                AllowMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE",
+                        "OPTIONS"},
+                AllowHeaders: []string{"Origin", "Content-Type", "Accept",
+                        "Authorization"},
+        }))
+</span>
+        <span class="cov0" title="0">router.Daftarkan(app)
+</span>
+        <span class="cov0" title="0">app.Use(func(c fiber.Ctx) error </span>{
+                <span class="cov0" title="0">return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+                        "sukses": false,
+                        "pesan":  "Endpoint tidak tersedia",
+                })
+</span>        })
+
+        <span class="cov0" title="0">log.Fatal(app.Listen(":" + konf.Port))</span>
+}
+
+func penanganGalat(c fiber.Ctx, err error) error {
+        <span class="cov0" title="0">kode := fiber.StatusInternalServerError
+        pesan := "Terjadi kesalahan pada server"
+</span>
+        <span class="cov0" title="0">var galatFiber *fiber.Error
+        if errors.As(err, &amp;galatFiber) </span>{
+                <span class="cov0" title="0">kode = galatFiber.Code
+                pesan = galatFiber.Message
+</span>        }
+
+        <span class="cov0" title="0">if kode == fiber.StatusInternalServerError </span>{
+                <span class="cov0" title="0">log.Println("Galat internal:", err.Error())
+</span>        }
+
+        <span class="cov0" title="0">return c.Status(kode).JSON(fiber.Map{
+                "sukses": false,
+                "pesan":  pesan,
+        })</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package auth
+
+import (
+        "crypto/sha256"
+        "encoding/hex"
+        "time"
+
+        "latihan-fiber-api/internal/config"
+        "latihan-fiber-api/internal/model"
+)
+
+func HashToken(token string) string {
+        <span class="cov0" title="0">ringkasan := sha256.Sum256([]byte(token))
+</span>
+        <span class="cov0" title="0">return hex.EncodeToString(ringkasan[:])
+</span>}
+
+func CabutToken(token string, kedaluwarsa time.Time) error {
+        <span class="cov0" title="0">entri := model.DaftarHitamToken{
+                TokenHash:       HashToken(token),
+                KedaluwarsaPada: kedaluwarsa,
+</span>        }
+
+        <span class="cov0" title="0">return config.DB.Create(&amp;entri).Error
+</span>}
+
+func TokenDicabut(token string) bool {
+        <span class="cov0" title="0">var jumlah int64
+</span>
+        <span class="cov0" title="0">err := config.DB.Model(&amp;model.DaftarHitamToken{}).
+                Where("token_hash = ?", HashToken(token)).
+                Count(&amp;jumlah).Error
+        if err != nil </span>{
+                <span class="cov0" title="0">return true // gagal memeriksa: tolak demi keamanan
+</span>        }
+
+        <span class="cov0" title="0">return jumlah &gt; 0</span>
+}
+
+func BersihkanDaftarHitam() {
+        <span class="cov0" title="0">config.DB.Where("kedaluwarsa_pada &lt; ?", time.Now()).Delete(&amp;model.DaftarHitamToken{})
+</span>}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package auth
+
+import (
+        "errors"
+        "strconv"
+        "time"
+
+        "github.com/golang-jwt/jwt/v5"
+)
+
+type Klaim struct {
+        Peran string `json:"peran"`
+        jwt.RegisteredClaims
+}
+
+func TerbitkanToken(idPengguna uint, peran string, rahasia string, ttlMenit int) (string, error) {
+        <span class="cov0" title="0">sekarang := time.Now()
+</span>
+        <span class="cov0" title="0">klaim := Klaim{
+                Peran: peran,
+                RegisteredClaims: jwt.RegisteredClaims{
+                        Subject:   strconv.FormatUint(uint64(idPengguna), 10),
+                        IssuedAt:  jwt.NewNumericDate(sekarang),
+                        ExpiresAt: jwt.NewNumericDate(sekarang.Add(time.Duration(ttlMenit) * time.Minute)),
+                        Issuer:    "pemweb2-fiber-api",
+                },
+</span>        }
+
+        <span class="cov0" title="0">token := jwt.NewWithClaims(jwt.SigningMethodHS256, klaim)
+</span>
+        <span class="cov0" title="0">return token.SignedString([]byte(rahasia))
+</span>}
+
+func PeriksaToken(nilaiToken string, rahasia string) (*Klaim, error) {
+        <span class="cov0" title="0">token, err := jwt.ParseWithClaims(nilaiToken, &amp;Klaim{}, func(t *jwt.Token) (any, error) </span>{
+                <span class="cov0" title="0">if _, cocok := t.Method.(*jwt.SigningMethodHMAC); cocok == false </span>{
+                        <span class="cov0" title="0">return nil, errors.New("metode penandatanganan tidak didukung")
+</span>                }
+
+                <span class="cov0" title="0">return []byte(rahasia), nil</span>
+        })
+
+        <span class="cov0" title="0">if err != nil </span>{
+                <span class="cov0" title="0">return nil, err
+</span>        }
+
+        <span class="cov0" title="0">klaim, cocok := token.Claims.(*Klaim)
+        if cocok == false || token.Valid == false </span>{
+                <span class="cov0" title="0">return nil, errors.New("token tidak valid")
+</span>        }
+
+        <span class="cov0" title="0">return klaim, nil</span>
+}
+
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package config
+
+import (
+        "os"
+        "strconv"
+
+        "github.com/joho/godotenv"
+)
+
+type Konfigurasi struct {
+        NamaAplikasi string
+        Port         string
+        Lingkungan   string
+        KunciApi     string
+        DbHost       string
+        DbPort       string
+        DbNama       string
+        DbUser       string
+        DbSandi      string
+        JwtSecret    string
+        JwtTtlMenit  int
+}
+
+func Muat() Konfigurasi {
+        <span class="cov0" title="0">godotenv.Load()
+        ttl, err := strconv.Atoi(ambil("JWT_TTL_MENIT", "120"))
+        if err != nil </span>{
+                <span class="cov0" title="0">ttl = 120
+</span>        }
+        <span class="cov0" title="0">return Konfigurasi{
+                NamaAplikasi: ambil("APP_NAME", "Fiber API"),
+                Port:         ambil("APP_PORT", "3000"),
+                Lingkungan:   ambil("APP_ENV", "local"),
+                KunciApi:     ambil("API_KEY", ""),
+                DbHost:       ambil("DB_HOST", "127.0.0.1"),
+                DbPort:       ambil("DB_PORT", "3306"),
+                DbNama:       ambil("DB_NAME", "pemweb2_fiber"),
+                DbUser:       ambil("DB_USER", "root"),
+                DbSandi:      ambil("DB_PASS", ""),
+                JwtSecret:    ambil("JWT_SECRET", "rahasia-bawaan"),
+                JwtTtlMenit:  ttl,
+</span>        }
+}
+
+func ambil(kunci string, bawaan string) string {
+        <span class="cov0" title="0">nilai := os.Getenv(kunci)
+</span>
+        <span class="cov0" title="0">if nilai == "" </span>{
+                <span class="cov0" title="0">return bawaan
+</span>        }
+
+        <span class="cov0" title="0">return nilai</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package config
+
+import (
+        "fmt"
+        "log"
+
+        "gorm.io/driver/mysql"
+        "gorm.io/gorm"
+        gormLogger "gorm.io/gorm/logger"
+)
+
+var DB *gorm.DB
+
+func HubungkanBasisData(konf Konfigurasi) {
+        <span class="cov0" title="0">dsn := fmt.Sprintf(
+                "%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&amp;parseTime=True&amp;loc=Local",
+                konf.DbUser,
+                konf.DbSandi,
+                konf.DbHost,
+                konf.DbPort,
+                konf.DbNama,
+        )
+</span>
+        <span class="cov0" title="0">koneksi, err := gorm.Open(mysql.Open(dsn), &amp;gorm.Config{
+                Logger: gormLogger.Default.LogMode(gormLogger.Info),
+        })
+        if err != nil </span>{
+                <span class="cov0" title="0">log.Fatal("Gagal terhubung ke basis data: ", err)
+</span>        }
+
+        <span class="cov0" title="0">DB = koneksi
+</span>
+        <span class="cov0" title="0">log.Println("Koneksi basis data berhasil")</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package config
+
+import (
+        "log"
+
+        "latihan-fiber-api/internal/model"
+)
+
+func Migrasi() {
+        <span class="cov0" title="0">err := DB.AutoMigrate(&amp;model.ProgramStudi{}, &amp;model.Mahasiswa{},
+                &amp;model.Pengguna{}, &amp;model.DaftarHitamToken{})
+        if err != nil </span>{
+                <span class="cov0" title="0">log.Fatal("Gagal menjalankan migrasi: ", err)
+</span>        }
+
+        <span class="cov0" title="0">log.Println("Migrasi selesai")</span>
+}
+
+func DataAwal() {
+        <span class="cov0" title="0">var jumlahProdi int64
+        DB.Model(&amp;model.ProgramStudi{}).Count(&amp;jumlahProdi)
+</span>
+        <span class="cov0" title="0">if jumlahProdi == 0 </span>{
+                <span class="cov0" title="0">daftarProdi := []model.ProgramStudi{
+                        {Kode: "TK", Nama: "Teknik Komputer", Jenjang: "S1"},
+                        {Kode: "IF", Nama: "Informatika", Jenjang: "S1"},
+                        {Kode: "TE", Nama: "Teknik Elektro", Jenjang: "S1"},
+</span>                }
+
+                <span class="cov0" title="0">DB.Create(&amp;daftarProdi)
+                log.Println("Data awal program studi dibuat")
+</span>        }
+
+        <span class="cov0" title="0">var jumlahMatakuliah int64
+        DB.Model(&amp;model.Matakuliah{}).Count(&amp;jumlahMatakuliah)
+</span>
+        <span class="cov0" title="0">if jumlahMatakuliah == 0 </span>{
+                <span class="cov0" title="0">daftarMatakuliah := []model.Matakuliah{
+                        {Kode: "IF101", Nama: "Algoritma dan Pemrograman", Sks: 3, Semester: 1},
+                        {Kode: "IF102", Nama: "Struktur Data", Sks: 3, Semester: 2},
+                        {Kode: "IF201", Nama: "Basis Data", Sks: 3, Semester: 3},
+                        {Kode: "IF202", Nama: "Pemrograman Web", Sks: 3, Semester: 4},
+                        {Kode: "IF301", Nama: "Kecerdasan Buatan", Sks: 3, Semester: 5},
+</span>                }
+
+                <span class="cov0" title="0">DB.Create(&amp;daftarMatakuliah)
+                log.Println("Data awal matakuliah dibuat")
+</span>        }
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package handler
+
+import (
+        "github.com/gofiber/fiber/v3"
+        "golang.org/x/crypto/bcrypt"
+
+        "latihan-fiber-api/internal/auth"
+        "latihan-fiber-api/internal/config"
+        "latihan-fiber-api/internal/model"
+        "latihan-fiber-api/internal/validasi"
+)
+
+func Registrasi(c fiber.Ctx) error {
+        <span class="cov0" title="0">var permintaan PermintaanRegistrasi
+        err := c.Bind().Body(&amp;permintaan)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "Format body tidak valid")
+</span>        }
+
+        <span class="cov0" title="0">galat := validasi.Periksa(permintaan)
+        if galat != nil </span>{
+                <span class="cov0" title="0">return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{
+                        "sukses": false,
+                        "pesan":  "Data yang dikirim tidak valid",
+                        "galat":  galat,
+                })
+</span>        }
+
+        <span class="cov0" title="0">hash, err := bcrypt.GenerateFromPassword([]byte(permintaan.KataSandi), bcrypt.DefaultCost)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal memproses kata sandi")
+</span>        }
+
+        <span class="cov0" title="0">pengguna := model.Pengguna{
+                Nama:      permintaan.Nama,
+                Email:     permintaan.Email,
+                KataSandi: string(hash),
+                Peran:     "mahasiswa",
+</span>        }
+
+        <span class="cov0" title="0">err = config.DB.Create(&amp;pengguna).Error
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnprocessableEntity, "Email sudah terdaftar")
+</span>        }
+
+        <span class="cov0" title="0">return c.Status(fiber.StatusCreated).JSON(fiber.Map{
+                "sukses": true,
+                "pesan":  "Registrasi berhasil",
+                "data":   pengguna,
+        })</span>
+}
+
+func Login(c fiber.Ctx) error {
+        <span class="cov0" title="0">var permintaan PermintaanLogin
+        err := c.Bind().Body(&amp;permintaan)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "Format body tidak valid")
+</span>        }
+
+        <span class="cov0" title="0">galat := validasi.Periksa(permintaan)
+        if galat != nil </span>{
+                <span class="cov0" title="0">return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{
+                        "sukses": false,
+                        "pesan":  "Data yang dikirim tidak valid",
+                        "galat":  galat,
+                })
+</span>        }
+
+        <span class="cov0" title="0">var pengguna model.Pengguna
+        err = config.DB.Where("email = ?", permintaan.Email).First(&amp;pengguna).Error
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnauthorized, "Email atau kata sandi tidak sesuai")
+</span>        }
+
+        <span class="cov0" title="0">err = bcrypt.CompareHashAndPassword([]byte(pengguna.KataSandi), []byte(permintaan.KataSandi))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnauthorized, "Email atau kata sandi tidak sesuai")
+</span>        }
+
+        <span class="cov0" title="0">konf := config.Muat()
+</span>
+        <span class="cov0" title="0">token, err := auth.TerbitkanToken(pengguna.ID, pengguna.Peran, konf.JwtSecret, konf.JwtTtlMenit)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal menerbitkan token")
+</span>        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "pesan":  "Login berhasil",
+                "data": fiber.Map{
+                        "pengguna": pengguna,
+                        "token":    token,
+                        "tipe":     "Bearer",
+                },
+        })</span>
+}
+
+func Profil(c fiber.Ctx) error {
+        <span class="cov0" title="0">idPengguna := c.Locals("id_pengguna")
+</span>
+        <span class="cov0" title="0">var pengguna model.Pengguna
+        err := config.DB.First(&amp;pengguna, idPengguna).Error
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusNotFound, "Pengguna tidak ditemukan")
+</span>        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "data":   pengguna,
+        })</span>
+}
+
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package handler
+
+import (
+        "errors"
+        "strconv"
+
+        "github.com/gofiber/fiber/v3"
+        "gorm.io/gorm"
+
+        "latihan-fiber-api/internal/model"
+        "latihan-fiber-api/internal/repository"
+        "latihan-fiber-api/internal/validasi"
+)
+
+func DaftarMahasiswa(c fiber.Ctx) error {
+        <span class="cov0" title="0">halaman, _ := strconv.Atoi(c.Query("halaman", "1"))
+        perHalaman, _ := strconv.Atoi(c.Query("per_halaman", "10"))
+        angkatan, _ := strconv.Atoi(c.Query("angkatan", "0"))
+        terhapus := c.Query("terhapus") == "true" || c.Query("hanya_terhapus") == "true"
+</span>
+        <span class="cov0" title="0">if halaman &lt; 1 </span>{
+                <span class="cov0" title="0">halaman = 1
+</span>        }
+
+        <span class="cov0" title="0">if perHalaman &lt; 1 || perHalaman &gt; 100 </span>{
+                <span class="cov0" title="0">perHalaman = 10
+</span>        }
+
+        <span class="cov0" title="0">filter := repository.FilterMahasiswa{
+                Cari:          c.Query("cari", ""),
+                Angkatan:      angkatan,
+                Halaman:       halaman,
+                PerHalaman:    perHalaman,
+                HanyaTerhapus: terhapus,
+</span>        }
+
+        <span class="cov0" title="0">daftar, total, err := repository.Ambil(filter)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal mengambil data")
+</span>        }
+
+        <span class="cov0" title="0">totalHalaman := int(total) / perHalaman
+</span>
+        <span class="cov0" title="0">if perHalaman &gt; 0 &amp;&amp; int(total)%perHalaman != 0 </span>{
+                <span class="cov0" title="0">totalHalaman = totalHalaman + 1
+</span>        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "data":   daftar,
+                "meta": fiber.Map{
+                        "halaman":       halaman,
+                        "per_halaman":   perHalaman,
+                        "total":         total,
+                        "total_halaman": totalHalaman,
+                },
+        })</span>
+}
+
+func DetailMahasiswa(c fiber.Ctx) error {
+        <span class="cov0" title="0">id, err := strconv.Atoi(c.Params("id"))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "ID harus berupa angka")
+</span>        }
+
+        <span class="cov0" title="0">mahasiswa, err := repository.AmbilPerId(uint(id))
+        if err != nil </span>{
+                <span class="cov0" title="0">if errors.Is(err, gorm.ErrRecordNotFound) </span>{
+                        <span class="cov0" title="0">return fiber.NewError(fiber.StatusNotFound, "Mahasiswa tidak ditemukan")
+</span>                }
+
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal mengambil data")</span>
+        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "data":   mahasiswa,
+        })</span>
+}
+
+func BuatMahasiswa(c fiber.Ctx) error {
+        <span class="cov0" title="0">var permintaan PermintaanMahasiswa
+</span>
+        <span class="cov0" title="0">err := c.Bind().Body(&amp;permintaan)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(
+                        fiber.StatusBadRequest,
+                        "Format body tidak valid",
+                )
+</span>        }
+
+        <span class="cov0" title="0">galat := validasi.Periksa(permintaan)
+</span>
+        <span class="cov0" title="0">if galat != nil </span>{
+                <span class="cov0" title="0">return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{
+                        "sukses": false,
+                        "pesan":  "Data yang dikirim tidak valid",
+                        "galat":  galat,
+                })
+</span>        }
+
+        <span class="cov0" title="0">aktif := true
+        if permintaan.Aktif != nil </span>{
+                <span class="cov0" title="0">aktif = *permintaan.Aktif
+</span>        }
+
+        <span class="cov0" title="0">mahasiswa := model.Mahasiswa{
+                ProgramStudiID: permintaan.ProgramStudiID,
+                Nim:            permintaan.Nim,
+                Nama:           permintaan.Nama,
+                Email:          permintaan.Email,
+                Angkatan:       permintaan.Angkatan,
+                Ipk:            permintaan.Ipk,
+                Aktif:          aktif,
+</span>        }
+
+        <span class="cov0" title="0">err = repository.Simpan(&amp;mahasiswa)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnprocessableEntity, "Gagal menyimpan data, periksa keunikan NIM dan email")
+</span>        }
+
+        <span class="cov0" title="0">return c.Status(fiber.StatusCreated).JSON(fiber.Map{
+                "sukses": true,
+                "pesan":  "Data mahasiswa berhasil dibuat",
+                "data":   mahasiswa,
+        })</span>
+}
+
+func PerbaruiMahasiswa(c fiber.Ctx) error {
+        <span class="cov0" title="0">id, err := strconv.Atoi(c.Params("id"))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "ID harus berupa angka")
+</span>        }
+
+        <span class="cov0" title="0">mahasiswa, err := repository.AmbilPerId(uint(id))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusNotFound, "Mahasiswa tidak ditemukan")
+</span>        }
+
+        <span class="cov0" title="0">var permintaan PermintaanMahasiswa
+</span>
+        <span class="cov0" title="0">err = c.Bind().Body(&amp;permintaan)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "Format body tidak valid")
+</span>        }
+
+        <span class="cov0" title="0">if permintaan.Nama != "" </span>{
+                <span class="cov0" title="0">mahasiswa.Nama = permintaan.Nama
+</span>        }
+
+        <span class="cov0" title="0">if permintaan.Email != "" </span>{
+                <span class="cov0" title="0">mahasiswa.Email = permintaan.Email
+</span>        }
+
+        <span class="cov0" title="0">if permintaan.Angkatan &gt; 0 </span>{
+                <span class="cov0" title="0">mahasiswa.Angkatan = permintaan.Angkatan
+</span>        }
+
+        <span class="cov0" title="0">if permintaan.Ipk &gt; 0 </span>{
+                <span class="cov0" title="0">mahasiswa.Ipk = permintaan.Ipk
+</span>        }
+
+        <span class="cov0" title="0">if permintaan.ProgramStudiID &gt; 0 </span>{
+                <span class="cov0" title="0">mahasiswa.ProgramStudiID = permintaan.ProgramStudiID
+</span>        }
+
+        <span class="cov0" title="0">if permintaan.Aktif != nil </span>{
+                <span class="cov0" title="0">mahasiswa.Aktif = *permintaan.Aktif
+</span>        }
+
+        <span class="cov0" title="0">err = repository.Perbarui(&amp;mahasiswa)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnprocessableEntity, "Gagal memperbarui data")
+</span>        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "pesan":  "Data mahasiswa berhasil diperbarui",
+                "data":   mahasiswa,
+        })</span>
+}
+
+func HapusMahasiswa(c fiber.Ctx) error {
+        <span class="cov0" title="0">id, err := strconv.Atoi(c.Params("id"))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "ID harus berupa angka")
+</span>        }
+
+        <span class="cov0" title="0">mahasiswa, err := repository.AmbilPerId(uint(id))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusNotFound, "Mahasiswa tidak ditemukan")
+</span>        }
+
+        <span class="cov0" title="0">err = repository.Hapus(&amp;mahasiswa)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal menghapus data")
+</span>        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "pesan":  "Data mahasiswa berhasil dihapus",
+        })</span>
+}
+
+func PulihkanMahasiswa(c fiber.Ctx) error {
+        <span class="cov0" title="0">id, err := strconv.Atoi(c.Params("id"))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "ID harus berupa angka")
+</span>        }
+
+        <span class="cov0" title="0">mahasiswa, err := repository.AmbilPerIdUnscoped(uint(id))
+        if err != nil </span>{
+                <span class="cov0" title="0">if errors.Is(err, gorm.ErrRecordNotFound) </span>{
+                        <span class="cov0" title="0">return fiber.NewError(fiber.StatusNotFound, "Mahasiswa tidak ditemukan")
+</span>                }
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal mengambil data mahasiswa")</span>
+        }
+
+        <span class="cov0" title="0">if !mahasiswa.DeletedAt.Valid </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "Mahasiswa tidak dalam status terhapus")
+</span>        }
+
+        <span class="cov0" title="0">err = repository.Pulihkan(uint(id))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal memulihkan data mahasiswa")
+</span>        }
+
+        <span class="cov0" title="0">mahasiswaPulih, err := repository.AmbilPerId(uint(id))
+        if err != nil </span>{
+                <span class="cov0" title="0">return c.JSON(fiber.Map{
+                        "sukses": true,
+                        "pesan":  "Data mahasiswa berhasil dipulihkan",
+                })
+</span>        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "pesan":  "Data mahasiswa berhasil dipulihkan",
+                "data":   mahasiswaPulih,
+        })</span>
+}
+
+func DaftarMahasiswaTerhapus(c fiber.Ctx) error {
+        <span class="cov0" title="0">halaman, _ := strconv.Atoi(c.Query("halaman", "1"))
+        perHalaman, _ := strconv.Atoi(c.Query("per_halaman", "10"))
+        angkatan, _ := strconv.Atoi(c.Query("angkatan", "0"))
+</span>
+        <span class="cov0" title="0">if halaman &lt; 1 </span>{
+                <span class="cov0" title="0">halaman = 1
+</span>        }
+
+        <span class="cov0" title="0">if perHalaman &lt; 1 || perHalaman &gt; 100 </span>{
+                <span class="cov0" title="0">perHalaman = 10
+</span>        }
+
+        <span class="cov0" title="0">filter := repository.FilterMahasiswa{
+                Cari:          c.Query("cari", ""),
+                Angkatan:      angkatan,
+                Halaman:       halaman,
+                PerHalaman:    perHalaman,
+                HanyaTerhapus: true,
+</span>        }
+
+        <span class="cov0" title="0">daftar, total, err := repository.Ambil(filter)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal mengambil data terhapus")
+</span>        }
+
+        <span class="cov0" title="0">totalHalaman := int(total) / perHalaman
+        if perHalaman &gt; 0 &amp;&amp; int(total)%perHalaman != 0 </span>{
+                <span class="cov0" title="0">totalHalaman = totalHalaman + 1
+</span>        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "data":   daftar,
+                "meta": fiber.Map{
+                        "halaman":       halaman,
+                        "per_halaman":   perHalaman,
+                        "total":         total,
+                        "total_halaman": totalHalaman,
+                },
+        })</span>
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package handler
+
+import (
+        "errors"
+        "strconv"
+
+        "github.com/gofiber/fiber/v3"
+        "gorm.io/gorm"
+
+        "latihan-fiber-api/internal/model"
+        "latihan-fiber-api/internal/repository"
+)
+
+func DaftarMatakuliah(c fiber.Ctx) error {
+        <span class="cov0" title="0">halaman, _ := strconv.Atoi(c.Query("halaman", "1"))
+        perHalaman, _ := strconv.Atoi(c.Query("per_halaman", "10"))
+        semester, _ := strconv.Atoi(c.Query("semester", "0"))
+</span>
+        <span class="cov0" title="0">if halaman &lt; 1 </span>{
+                <span class="cov0" title="0">halaman = 1
+</span>        }
+
+        <span class="cov0" title="0">if perHalaman &lt; 1 || perHalaman &gt; 100 </span>{
+                <span class="cov0" title="0">perHalaman = 10
+</span>        }
+
+        <span class="cov0" title="0">filter := repository.FilterMatakuliah{
+                Cari:       c.Query("cari", ""),
+                Semester:   semester,
+                Halaman:    halaman,
+                PerHalaman: perHalaman,
+</span>        }
+
+        <span class="cov0" title="0">daftar, total, err := repository.AmbilMatakuliah(filter)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal mengambil data matakuliah")
+</span>        }
+
+        <span class="cov0" title="0">totalHalaman := int(total) / perHalaman
+        if perHalaman &gt; 0 &amp;&amp; int(total)%perHalaman != 0 </span>{
+                <span class="cov0" title="0">totalHalaman = totalHalaman + 1
+</span>        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "data":   daftar,
+                "meta": fiber.Map{
+                        "halaman":       halaman,
+                        "per_halaman":   perHalaman,
+                        "total":         total,
+                        "total_halaman": totalHalaman,
+                },
+        })</span>
+}
+
+func DetailMatakuliah(c fiber.Ctx) error {
+        <span class="cov0" title="0">id, err := strconv.Atoi(c.Params("id"))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "ID harus berupa angka")
+</span>        }
+
+        <span class="cov0" title="0">matakuliah, err := repository.AmbilMatakuliahPerId(uint(id))
+        if err != nil </span>{
+                <span class="cov0" title="0">if errors.Is(err, gorm.ErrRecordNotFound) </span>{
+                        <span class="cov0" title="0">return fiber.NewError(fiber.StatusNotFound, "Matakuliah tidak ditemukan")
+</span>                }
+
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal mengambil data")</span>
+        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "data":   matakuliah,
+        })</span>
+}
+
+func BuatMatakuliah(c fiber.Ctx) error {
+        <span class="cov0" title="0">var permintaan PermintaanMatakuliah
+</span>
+        <span class="cov0" title="0">err := c.Bind().Body(&amp;permintaan)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "Format body tidak valid")
+</span>        }
+
+        <span class="cov0" title="0">if permintaan.Kode == "" || permintaan.Nama == "" </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "Kode dan nama matakuliah wajib diisi")
+</span>        }
+
+        <span class="cov0" title="0">matakuliah := model.Matakuliah{
+                Kode:     permintaan.Kode,
+                Nama:     permintaan.Nama,
+                Sks:      permintaan.Sks,
+                Semester: permintaan.Semester,
+</span>        }
+
+        <span class="cov0" title="0">err = repository.SimpanMatakuliah(&amp;matakuliah)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnprocessableEntity, "Gagal menyimpan data, periksa keunikan kode matakuliah")
+</span>        }
+
+        <span class="cov0" title="0">return c.Status(fiber.StatusCreated).JSON(fiber.Map{
+                "sukses": true,
+                "pesan":  "Data matakuliah berhasil dibuat",
+                "data":   matakuliah,
+        })</span>
+}
+
+func PerbaruiMatakuliah(c fiber.Ctx) error {
+        <span class="cov0" title="0">id, err := strconv.Atoi(c.Params("id"))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "ID harus berupa angka")
+</span>        }
+
+        <span class="cov0" title="0">matakuliah, err := repository.AmbilMatakuliahPerId(uint(id))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusNotFound, "Matakuliah tidak ditemukan")
+</span>        }
+
+        <span class="cov0" title="0">var permintaan PermintaanMatakuliah
+</span>
+        <span class="cov0" title="0">err = c.Bind().Body(&amp;permintaan)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "Format body tidak valid")
+</span>        }
+
+        <span class="cov0" title="0">if permintaan.Kode != "" </span>{
+                <span class="cov0" title="0">matakuliah.Kode = permintaan.Kode
+</span>        }
+
+        <span class="cov0" title="0">if permintaan.Nama != "" </span>{
+                <span class="cov0" title="0">matakuliah.Nama = permintaan.Nama
+</span>        }
+
+        <span class="cov0" title="0">if permintaan.Sks &gt; 0 </span>{
+                <span class="cov0" title="0">matakuliah.Sks = permintaan.Sks
+</span>        }
+
+        <span class="cov0" title="0">if permintaan.Semester &gt; 0 </span>{
+                <span class="cov0" title="0">matakuliah.Semester = permintaan.Semester
+</span>        }
+
+        <span class="cov0" title="0">err = repository.PerbaruiMatakuliah(&amp;matakuliah)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnprocessableEntity, "Gagal memperbarui data")
+</span>        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "pesan":  "Data matakuliah berhasil diperbarui",
+                "data":   matakuliah,
+        })</span>
+}
+
+func HapusMatakuliah(c fiber.Ctx) error {
+        <span class="cov0" title="0">id, err := strconv.Atoi(c.Params("id"))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "ID harus berupa angka")
+</span>        }
+
+        <span class="cov0" title="0">matakuliah, err := repository.AmbilMatakuliahPerId(uint(id))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusNotFound, "Matakuliah tidak ditemukan")
+</span>        }
+
+        <span class="cov0" title="0">err = repository.HapusMatakuliah(&amp;matakuliah)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal menghapus data")
+</span>        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "pesan":  "Data matakuliah berhasil dihapus",
+        })</span>
+}
+
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package handler
+
+import (
+        "errors"
+        "strconv"
+
+        "github.com/gofiber/fiber/v3"
+        "gorm.io/gorm"
+
+        "latihan-fiber-api/internal/repository"
+)
+
+func DaftarProgramStudi(c fiber.Ctx) error {
+        <span class="cov0" title="0">daftar, err := repository.AmbilSemuaProgramStudi()
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal mengambil data program studi")
+</span>        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "data":   daftar,
+        })</span>
+}
+
+func DetailProgramStudi(c fiber.Ctx) error {
+        <span class="cov0" title="0">id, err := strconv.Atoi(c.Params("id"))
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusBadRequest, "ID harus berupa angka")
+</span>        }
+
+        <span class="cov0" title="0">prodi, err := repository.AmbilProgramStudiPerId(uint(id))
+        if err != nil </span>{
+                <span class="cov0" title="0">if errors.Is(err, gorm.ErrRecordNotFound) </span>{
+                        <span class="cov0" title="0">return fiber.NewError(fiber.StatusNotFound, "Program studi tidak ditemukan")
+</span>                }
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal mengambil data program studi")</span>
+        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "data":   prodi,
+        })</span>
+}
+
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package handler
+
+import (
+        "time"
+
+        "github.com/gofiber/fiber/v3"
+
+        "latihan-fiber-api/internal/auth"
+        "latihan-fiber-api/internal/config"
+        "latihan-fiber-api/internal/model"
+)
+
+func Segarkan(c fiber.Ctx) error {
+        <span class="cov0" title="0">idPengguna, cocok := c.Locals("id_pengguna").(uint)
+        if cocok == false </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnauthorized, "Identitas pengguna tidak ditemukan pada token")
+</span>        }
+
+        <span class="cov0" title="0">var pengguna model.Pengguna
+</span>
+        <span class="cov0" title="0">err := config.DB.First(&amp;pengguna, idPengguna).Error
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnauthorized, "Pengguna pada token sudah tidak ada")
+</span>        }
+
+        <span class="cov0" title="0">konf := config.Muat()
+</span>
+        <span class="cov0" title="0">token, err := auth.TerbitkanToken(pengguna.ID, pengguna.Peran, konf.JwtSecret, konf.JwtTtlMenit)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal menerbitkan token")
+</span>        }
+
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "pesan":  "Token berhasil disegarkan",
+                "data": fiber.Map{
+                        "token": token,
+                        "tipe":  "Bearer",
+                },
+        })</span>
+}
+func Logout(c fiber.Ctx) error {
+        <span class="cov0" title="0">token, cocokToken := c.Locals("token").(string)
+        kedaluwarsa, cocokWaktu := c.Locals("token_kedaluwarsa").(time.Time)
+</span>
+        <span class="cov0" title="0">if cocokToken == false || cocokWaktu == false </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnauthorized, "Token tidak ditemukan pada permintaan")
+</span>        }
+
+        <span class="cov0" title="0">err := auth.CabutToken(token, kedaluwarsa)
+        if err != nil </span>{
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusInternalServerError, "Gagal mencabut token")
+</span>        }
+
+        <span class="cov0" title="0">auth.BersihkanDaftarHitam()
+</span>
+        <span class="cov0" title="0">return c.JSON(fiber.Map{
+                "sukses": true,
+                "pesan":  "Logout berhasil, token telah dicabut",
+        })</span>
+}
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package middleware
+
+import (
+        "strconv"
+        "strings"
+
+        "github.com/gofiber/fiber/v3"
+
+        "latihan-fiber-api/internal/auth"
+        "latihan-fiber-api/internal/config"
+)
+
+func Autentikasi() fiber.Handler {
+        <span class="cov0" title="0">konf := config.Muat()
+</span>
+        <span class="cov0" title="0">return func(c fiber.Ctx) error </span>{
+                <span class="cov0" title="0">header := c.Get("Authorization")
+                if header == "" </span>{
+                        <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnauthorized, "Header Authorization tidak ditemukan")
+</span>                }
+
+                <span class="cov0" title="0">bagian := strings.Split(header, " ")
+                if len(bagian) != 2 || bagian[0] != "Bearer" </span>{
+                        <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnauthorized, "Format header Authorization tidak sesuai")
+</span>                }
+
+                                <span class="cov0" title="0">klaim, err := auth.PeriksaToken(bagian[1], konf.JwtSecret)
+                if err != nil </span>{
+                        <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnauthorized, "Token tidak valid atau sudah kedaluwarsa")
+</span>                }
+
+                <span class="cov0" title="0">if klaim.ExpiresAt == nil </span>{ // BARU
+                        <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnauthorized, "Isi token tidak sesuai")
+</span>                }
+
+                <span class="cov0" title="0">if auth.TokenDicabut(bagian[1]) </span>{ // BARU
+                        <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnauthorized, "Token sudah dicabut, silakan login kembali")
+</span>                }
+
+                <span class="cov0" title="0">id, err := strconv.ParseUint(klaim.Subject, 10, 64)
+                if err != nil </span>{
+                        <span class="cov0" title="0">return fiber.NewError(fiber.StatusUnauthorized, "Isi token tidak sesuai")
+</span>                }
+
+                <span class="cov0" title="0">c.Locals("id_pengguna", uint(id))
+                c.Locals("peran", klaim.Peran)
+                c.Locals("token", bagian[1])                        // BARU
+                c.Locals("token_kedaluwarsa", klaim.ExpiresAt.Time) // BARU
+</span>
+                <span class="cov0" title="0">return c.Next()</span>
+        }
+}
+
+func HanyaPeran(peranDiizinkan ...string) fiber.Handler {
+        <span class="cov0" title="0">return func(c fiber.Ctx) error </span>{
+                <span class="cov0" title="0">peran, cocok := c.Locals("peran").(string)
+                if cocok == false </span>{
+                        <span class="cov0" title="0">return fiber.NewError(fiber.StatusForbidden, "Peran pengguna tidak diketahui")
+</span>                }
+
+                <span class="cov0" title="0">for i := 0; i &lt; len(peranDiizinkan); i++ </span>{
+                        <span class="cov0" title="0">if peranDiizinkan[i] == peran </span>{
+                                <span class="cov0" title="0">return c.Next()
+</span>                        }
+                }
+
+                <span class="cov0" title="0">return fiber.NewError(fiber.StatusForbidden, "Anda tidak berwenang mengakses sumber daya ini")</span>
+        }
+}
+
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">package middleware
+
+import (
+        "github.com/gofiber/fiber/v3"
+)
+
+// KunciApi memeriksa header X-Api-Key dan menolak permintaan
+// dengan status 401 apabila nilainya tidak sesuai dengan kunci yang diberikan.
+func KunciApi(kunci string) fiber.Handler {
+        <span class="cov0" title="0">return func(c fiber.Ctx) error </span>{
+                <span class="cov0" title="0">if c.Get("X-Api-Key") != kunci </span>{
+                        <span class="cov0" title="0">return fiber.NewError(
+                                fiber.StatusUnauthorized,
+                                "Kunci API tidak valid atau tidak diberikan",
+                        )
+</span>                }
+                <span class="cov0" title="0">return c.Next()</span>
+        }
+}
+
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package middleware
+
+import (
+        "strconv"
+        "time"
+
+        "github.com/gofiber/fiber/v3"
+)
+
+func WaktuProses() fiber.Handler {
+        <span class="cov0" title="0">return func(c fiber.Ctx) error </span>{
+                <span class="cov0" title="0">mulai := time.Now()
+</span>
+                <span class="cov0" title="0">err := c.Next()
+</span>
+                <span class="cov0" title="0">durasi := time.Since(mulai)
+</span>
+                <span class="cov0" title="0">c.Set(
+                        "X-Waktu-Proses-Ms",
+                        strconv.FormatInt(durasi.Milliseconds(), 10),
+                )
+</span>
+                <span class="cov0" title="0">return err
+</span>        }
+}
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">package model
+
+import "time"
+
+type Matakuliah struct {
+        ID        uint      `gorm:"primaryKey" json:"id"`
+        Kode      string    `gorm:"size:10;uniqueIndex" json:"kode"`
+        Nama      string    `gorm:"size:100" json:"nama"`
+        Sks       int       `json:"sks"`
+        Semester  int       `json:"semester"`
+        CreatedAt time.Time `json:"dibuat_pada"`
+        UpdatedAt time.Time `json:"diubah_pada"`
+}
+
+func (Matakuliah) TableName() string {
+        <span class="cov0" title="0">return "matakuliahs"
+</span>}
+
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package repository
+
+import (
+        "latihan-fiber-api/internal/config"
+        "latihan-fiber-api/internal/model"
+)
+
+type FilterMahasiswa struct {
+        Cari          string
+        Angkatan      int
+        Halaman       int
+        PerHalaman    int
+        HanyaTerhapus bool
+}
+
+func Ambil(filter FilterMahasiswa) ([]model.Mahasiswa, int64, error) {
+        <span class="cov0" title="0">var daftar []model.Mahasiswa
+        var total int64
+</span>
+        <span class="cov0" title="0">kueri := config.DB.Model(&amp;model.Mahasiswa{})
+        if filter.HanyaTerhapus </span>{
+                <span class="cov0" title="0">kueri = config.DB.Unscoped().Model(&amp;model.Mahasiswa{}).Where("deleted_at IS NOT NULL")
+</span>        }
+
+        <span class="cov0" title="0">if filter.Cari != "" </span>{
+                <span class="cov0" title="0">pola := "%" + filter.Cari + "%"
+                kueri = kueri.Where("nama LIKE ? OR nim LIKE ?", pola, pola)
+</span>        }
+
+        <span class="cov0" title="0">if filter.Angkatan &gt; 0 </span>{
+                <span class="cov0" title="0">kueri = kueri.Where("angkatan = ?", filter.Angkatan)
+</span>        }
+
+        <span class="cov0" title="0">err := kueri.Count(&amp;total).Error
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, 0, err
+</span>        }
+
+        <span class="cov0" title="0">lompat := (filter.Halaman - 1) * filter.PerHalaman
+</span>
+        <span class="cov0" title="0">err = kueri.Preload("ProgramStudi").
+                Order("nama ASC").
+                Limit(filter.PerHalaman).
+                Offset(lompat).
+                Find(&amp;daftar).Error
+</span>
+        <span class="cov0" title="0">if err != nil </span>{
+                <span class="cov0" title="0">return nil, 0, err
+</span>        }
+
+        <span class="cov0" title="0">return daftar, total, nil</span>
+}
+
+func AmbilPerId(id uint) (model.Mahasiswa, error) {
+        <span class="cov0" title="0">var mahasiswa model.Mahasiswa
+</span>
+        <span class="cov0" title="0">err := config.DB.Preload("ProgramStudi").First(&amp;mahasiswa, id).Error
+</span>
+        <span class="cov0" title="0">return mahasiswa, err
+</span>}
+
+func AmbilPerIdUnscoped(id uint) (model.Mahasiswa, error) {
+        <span class="cov0" title="0">var mahasiswa model.Mahasiswa
+</span>
+        <span class="cov0" title="0">err := config.DB.Unscoped().Preload("ProgramStudi").First(&amp;mahasiswa, id).Error
+</span>
+        <span class="cov0" title="0">return mahasiswa, err
+</span>}
+
+func Simpan(mahasiswa *model.Mahasiswa) error {
+        <span class="cov0" title="0">return config.DB.Create(mahasiswa).Error
+</span>}
+
+func Perbarui(mahasiswa *model.Mahasiswa) error {
+        <span class="cov0" title="0">return config.DB.Save(mahasiswa).Error
+</span>}
+
+func Hapus(mahasiswa *model.Mahasiswa) error {
+        <span class="cov0" title="0">return config.DB.Delete(mahasiswa).Error
+</span>}
+
+func Pulihkan(id uint) error {
+        <span class="cov0" title="0">return config.DB.Unscoped().Model(&amp;model.Mahasiswa{}).Where("id = ?", id).Update("deleted_at", nil).Error
+</span>}
+
+// Alias untuk konsistensi penamaan
+var (
+        AmbilMahasiswa      = Ambil
+        AmbilMahasiswaPerId = AmbilPerId
+        SimpanMahasiswa     = Simpan
+        PerbaruiMahasiswa   = Perbarui
+        HapusMahasiswa      = Hapus
+)
+</pre>
+		
+		<pre class="file" id="file16" style="display: none">package repository
+
+import (
+        "latihan-fiber-api/internal/config"
+        "latihan-fiber-api/internal/model"
+)
+
+type FilterMatakuliah struct {
+        Cari       string
+        Semester   int
+        Halaman    int
+        PerHalaman int
+}
+
+func AmbilMatakuliah(filter FilterMatakuliah) ([]model.Matakuliah, int64, error) {
+        <span class="cov0" title="0">var daftar []model.Matakuliah
+        var total int64
+</span>
+        <span class="cov0" title="0">kueri := config.DB.Model(&amp;model.Matakuliah{})
+</span>
+        <span class="cov0" title="0">if filter.Cari != "" </span>{
+                <span class="cov0" title="0">pola := "%" + filter.Cari + "%"
+                kueri = kueri.Where("nama LIKE ? OR kode LIKE ?", pola, pola)
+</span>        }
+
+        <span class="cov0" title="0">if filter.Semester &gt; 0 </span>{
+                <span class="cov0" title="0">kueri = kueri.Where("semester = ?", filter.Semester)
+</span>        }
+
+        <span class="cov0" title="0">err := kueri.Count(&amp;total).Error
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, 0, err
+</span>        }
+
+        <span class="cov0" title="0">lompat := (filter.Halaman - 1) * filter.PerHalaman
+</span>
+        <span class="cov0" title="0">err = kueri.Order("kode ASC").
+                Limit(filter.PerHalaman).
+                Offset(lompat).
+                Find(&amp;daftar).Error
+</span>
+        <span class="cov0" title="0">if err != nil </span>{
+                <span class="cov0" title="0">return nil, 0, err
+</span>        }
+
+        <span class="cov0" title="0">return daftar, total, nil</span>
+}
+
+func AmbilMatakuliahPerId(id uint) (model.Matakuliah, error) {
+        <span class="cov0" title="0">var matakuliah model.Matakuliah
+        err := config.DB.First(&amp;matakuliah, id).Error
+        return matakuliah, err
+</span>}
+
+func SimpanMatakuliah(matakuliah *model.Matakuliah) error {
+        <span class="cov0" title="0">return config.DB.Create(matakuliah).Error
+</span>}
+
+func PerbaruiMatakuliah(matakuliah *model.Matakuliah) error {
+        <span class="cov0" title="0">return config.DB.Save(matakuliah).Error
+</span>}
+
+func HapusMatakuliah(matakuliah *model.Matakuliah) error {
+        <span class="cov0" title="0">return config.DB.Delete(matakuliah).Error
+</span>}
+
+</pre>
+		
+		<pre class="file" id="file17" style="display: none">package repository
+
+import (
+        "time"
+
+        "latihan-fiber-api/internal/config"
+)
+
+type ProgramStudiDenganJumlah struct {
+        ID              uint      `json:"id"`
+        Kode            string    `json:"kode"`
+        Nama            string    `json:"nama"`
+        Jenjang         string    `json:"jenjang"`
+        JumlahMahasiswa int64     `json:"jumlah_mahasiswa"`
+        CreatedAt       time.Time `json:"dibuat_pada"`
+        UpdatedAt       time.Time `json:"diubah_pada"`
+}
+
+func AmbilSemuaProgramStudi() ([]ProgramStudiDenganJumlah, error) {
+        <span class="cov0" title="0">var hasil []ProgramStudiDenganJumlah
+</span>
+        <span class="cov0" title="0">err := config.DB.Table("program_studis").
+                Select("program_studis.id, program_studis.kode, program_studis.nama, program_studis.jenjang, program_studis.created_at, program_studis.updated_at, COUNT(mahasiswas.id) as jumlah_mahasiswa").
+                Joins("LEFT JOIN mahasiswas ON mahasiswas.program_studi_id = program_studis.id AND mahasiswas.deleted_at IS NULL").
+                Group("program_studis.id, program_studis.kode, program_studis.nama, program_studis.jenjang, program_studis.created_at, program_studis.updated_at").
+                Order("program_studis.id ASC").
+                Scan(&amp;hasil).Error
+</span>
+        <span class="cov0" title="0">return hasil, err
+</span>}
+
+func AmbilProgramStudiPerId(id uint) (ProgramStudiDenganJumlah, error) {
+        <span class="cov0" title="0">var hasil ProgramStudiDenganJumlah
+</span>
+        <span class="cov0" title="0">err := config.DB.Table("program_studis").
+                Select("program_studis.id, program_studis.kode, program_studis.nama, program_studis.jenjang, program_studis.created_at, program_studis.updated_at, COUNT(mahasiswas.id) as jumlah_mahasiswa").
+                Joins("LEFT JOIN mahasiswas ON mahasiswas.program_studi_id = program_studis.id AND mahasiswas.deleted_at IS NULL").
+                Where("program_studis.id = ?", id).
+                Group("program_studis.id, program_studis.kode, program_studis.nama, program_studis.jenjang, program_studis.created_at, program_studis.updated_at").
+                Take(&amp;hasil).Error
+</span>
+        <span class="cov0" title="0">return hasil, err
+</span>}
+
+</pre>
+		
+		<pre class="file" id="file18" style="display: none">package router
+
+import (
+        "github.com/gofiber/fiber/v3"
+
+        "latihan-fiber-api/internal/handler"
+        "latihan-fiber-api/internal/middleware"
+)
+
+func Daftarkan(app *fiber.App) {
+        <span class="cov0" title="0">api := app.Group("/api")
+</span>
+        <span class="cov0" title="0">api.Get("/status", func(c fiber.Ctx) error </span>{
+                <span class="cov0" title="0">return c.JSON(fiber.Map{
+                        "sukses": true,
+                        "pesan":  "API Fiber aktif",
+                })
+</span>        })
+
+        <span class="cov0" title="0">api.Post("/auth/registrasi", handler.Registrasi)
+        api.Post("/auth/login", handler.Login)
+</span>
+        <span class="cov0" title="0">terlindungi := api.Group("", middleware.Autentikasi())
+        terlindungi.Get("/auth/profil", handler.Profil)
+        terlindungi.Post("/auth/segarkan", handler.Segarkan)
+        terlindungi.Post("/auth/logout", handler.Logout)
+</span>
+        <span class="cov0" title="0">mahasiswa := terlindungi.Group("/mahasiswa")
+</span>
+        <span class="cov0" title="0">mahasiswa.Get("/", handler.DaftarMahasiswa)
+        mahasiswa.Get("/:id", handler.DetailMahasiswa)
+        mahasiswa.Post("/", handler.BuatMahasiswa, middleware.HanyaPeran("admin", "dosen"))
+        mahasiswa.Put("/:id", handler.PerbaruiMahasiswa, middleware.HanyaPeran("admin", "dosen"))
+        mahasiswa.Delete("/:id", handler.HapusMahasiswa, middleware.HanyaPeran("admin"))</span>
+}
+</pre>
+		
+		<pre class="file" id="file19" style="display: none">package validasi
+
+import (
+        "regexp"
+
+        "github.com/go-playground/validator/v10"
+)
+
+var polaNim = regexp.MustCompile(`^H[0-9][A-Za-z0-9]*$`)
+
+func init() {
+        <span class="cov0" title="0">err := pemeriksa.RegisterValidation("nim", func(fl validator.FieldLevel) bool </span>{
+                <span class="cov0" title="0">return polaNim.MatchString(fl.Field().String())
+</span>        })
+        <span class="cov0" title="0">if err != nil </span>{
+                <span class="cov0" title="0">panic("gagal mendaftarkan aturan validasi nim: " + err.Error())</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file20" style="display: none">package validasi
+
+import (
+        "github.com/go-playground/validator/v10"
+)
+
+var pemeriksa = validator.New()
+
+type PesanGalat struct {
+        Field string `json:"field"`
+        Pesan string `json:"pesan"`
+}
+
+func Periksa(data any) []PesanGalat {
+        <span class="cov0" title="0">err := pemeriksa.Struct(data)
+</span>
+        <span class="cov0" title="0">if err == nil </span>{
+                <span class="cov0" title="0">return nil
+</span>        }
+
+        <span class="cov0" title="0">daftar := []PesanGalat{}
+</span>
+        <span class="cov0" title="0">for _, item := range err.(validator.ValidationErrors) </span>{
+                <span class="cov0" title="0">daftar = append(daftar, PesanGalat{
+                        Field: item.Field(),
+                        Pesan: susunPesan(item),
+                })
+</span>        }
+
+        <span class="cov0" title="0">return daftar</span>
+}
+
+func susunPesan(item validator.FieldError) string {
+        <span class="cov0" title="0">switch item.Tag() </span>{
+        case "required":
+                <span class="cov0" title="0">return "Field ini wajib diisi"</span>
+
+        case "email":
+                <span class="cov0" title="0">return "Format email tidak valid"</span>
+
+        case "min":
+                <span class="cov0" title="0">return "Nilai minimal adalah " + item.Param()</span>
+
+        case "max":
+                <span class="cov0" title="0">return "Nilai maksimal adalah " + item.Param()</span>
+
+        case "gte":
+                <span class="cov0" title="0">return "Nilai tidak boleh kurang dari " + item.Param()</span>
+
+        case "lte":
+                <span class="cov0" title="0">return "Nilai tidak boleh lebih dari " + item.Param()</span>
+        case "nim":
+                <span class="cov0" title="0">return "NIM harus diawali huruf H diikuti angka, contoh H1A123001"</span>
+        default:
+                <span class="cov0" title="0">return "Nilai tidak memenuhi aturan " + item.Tag()</span>
+        }
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
